@@ -193,7 +193,7 @@ function disableAuthenticator() {
                 </div>
             </form>
             <button
-                v-else-if="authenticatorEnabled" type="button" class="portal-link text-sm"
+                v-else-if="authenticatorEnabled" type="button" class="portal-link text-sm enabled:cursor-pointer"
                 :disabled="busy"
                 :aria-describedby="credentialConfirmationHint ? 'authenticator-confirmation-hint' : undefined"
                 @click="disableAuthenticator"

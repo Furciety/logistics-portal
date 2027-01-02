@@ -30,8 +30,17 @@ class ClubMemberPortalController extends Controller
 {
     public function __construct(private ClubMemberPortal $portal) {}
 
-    public function showLogin(): Response
+    public function showLogin(Request $request): Response|RedirectResponse
     {
+        $account = Auth::guard(ClubMemberAccount::GUARD)->user();
+        if ($account instanceof ClubMemberAccount) {
+            if (EnsureClubMemberAccess::hasValidSession($request, $account)) {
+                return to_route('member-portal.profile');
+            }
+
+            EnsureClubMemberAccess::forget($request);
+        }
+
         return Inertia::render('ClubMembers/Access', ['mode' => 'login']);
     }
 

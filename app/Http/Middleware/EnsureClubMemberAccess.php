@@ -19,15 +19,20 @@ class EnsureClubMemberAccess
             return $this->unauthenticated($request);
         }
 
-        if (! $account->member?->canUsePortal()
-            || $account->password === null
-            || $request->session()->get(ClubMemberAccount::SESSION_VERSION) !== $account->session_version) {
+        if (! self::hasValidSession($request, $account)) {
             self::forget($request);
 
             return $this->unauthenticated($request);
         }
 
         return $next($request);
+    }
+
+    public static function hasValidSession(Request $request, ClubMemberAccount $account): bool
+    {
+        return $account->member?->canUsePortal()
+            && $account->password !== null
+            && $request->session()->get(ClubMemberAccount::SESSION_VERSION) === $account->session_version;
     }
 
     private function unauthenticated(Request $request): Response
