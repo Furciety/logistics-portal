@@ -50,6 +50,23 @@ beforeEach(function (): void {
     $this->withoutVite();
 });
 
+test('the member login redirects active sessions to the profile and clears outdated sessions', function (): void {
+    $account = ClubMemberAccount::factory()->create();
+    $this->post(route('member-portal.authenticate'), [
+        'login_id' => $account->member->sona_name,
+        'password' => 'member-password-test',
+    ])->assertRedirect(route('member-portal.profile'));
+
+    $this->get(route('member-portal.login'))->assertRedirect(route('member-portal.profile'));
+
+    $this->withSession([ClubMemberAccount::SESSION_VERSION => $account->refresh()->session_version + 1])
+        ->get(route('member-portal.login'))
+        ->assertOk()
+        ->assertInertia(fn (AssertableInertia $page) => $page->component('ClubMembers/Access')->where('mode', 'login'));
+
+    $this->assertGuest(ClubMemberAccount::GUARD);
+});
+
 test('the app sign-in links to the member portal before and after a rejected club account sign-in', function (): void {
     $account = ClubMemberAccount::factory()->create();
     $link = 'href="'.route('member-portal.login').'"';
